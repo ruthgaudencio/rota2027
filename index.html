@@ -316,20 +316,32 @@ function tkey(ds,tr,id){return ds+"|"+tr+"|"+id}
 function dayTot(ds){const day=SCHED[ds];let t=0,d=0;if(day)day.blocks.forEach(b=>b.tasks.forEach(x=>{t++;if(S.done[tkey(ds,b.track,x.id)])d++;}));return{t,d};}
 function streak(){let n=0,i=ALLD.indexOf(today);if(i<0)i=ALLD.length-1;for(let j=i;j>=0;j--){if(S.days[ALLD[j]])n++;else if(ALLD[j]!==today)break;}return n;}
 
+let lastSync="";
 function fbUrl(){return "https://firestore.googleapis.com/v1/projects/"+S.sync.project+"/databases/(default)/documents/rota_state/"+encodeURIComponent(S.sync.id)+"?key="+S.sync.key;}
-async function push(){if(!S.sync||!S.sync.project)return;const e=$("#syncst");
- try{const body={fields:{data:{stringValue:JSON.stringify({done:S.done,days:S.days,mantra:S.mantra})},updated:{stringValue:new Date().toISOString()}}};
+function setSync(m){lastSync=m;const e=$("#syncst");if(e)e.textContent=m;}
+async function push(){if(!S.sync||!S.sync.project)return;
+ try{const ts=new Date().toISOString();
+  const body={fields:{data:{stringValue:JSON.stringify({done:S.done,days:S.days,mantra:S.mantra})},updated:{stringValue:ts}}};
   const r=await fetch(fbUrl(),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(e)e.textContent=r.ok?("Salvo na nuvem às "+new Date().toLocaleTimeString("pt-BR")):("Erro "+r.status+" ao salvar.");
- }catch(err){if(e)e.textContent="Sem conexão — salvo só neste aparelho."}}
-async function pull(){if(!S.sync||!S.sync.project)return;const e=$("#syncst");
+  if(r.ok){S.updatedAt=ts;keep();setSync("✓ Salvo na nuvem às "+new Date().toLocaleTimeString("pt-BR"));}
+  else{let d="";try{d=(await r.json()).error.message}catch(x){}setSync("Erro "+r.status+" ao salvar"+(d?": "+d:""));}
+ }catch(err){setSync("Sem conexão com o Firestore. Se abriu o arquivo local (file://), use a URL hospedada (https).")}}
+async function pull(){if(!S.sync||!S.sync.project)return;
  try{const r=await fetch(fbUrl());
-  if(r.status===404){if(e)e.textContent="Nuvem ainda vazia — toque em Salvar uma vez para criar.";return;}
-  if(!r.ok){if(e)e.textContent="Erro "+r.status+" ao buscar.";return;}
-  const j=await r.json();const sv=j.fields&&j.fields.data&&j.fields.data.stringValue;
-  if(sv){const x=JSON.parse(sv);S.done=x.done||{};S.days=x.days||{};if(x.mantra)S.mantra=x.mantra;keep();render();toast("Dados carregados da nuvem.");}
-  else toast("Nuvem vazia — nada para buscar.");
- }catch(err){toast("Sem conexão com a nuvem.")}}
+  if(r.status===404){setSync("Nuvem ainda vazia — toque em Salvar e conectar uma vez.");return;}
+  if(!r.ok){let d="";try{d=(await r.json()).error.message}catch(x){}setSync("Erro "+r.status+" ao buscar"+(d?": "+d:""));return;}
+  const j=await r.json();const sv=j.fields&&j.fields.data&&j.fields.data.stringValue;const up=j.fields&&j.fields.updated&&j.fields.updated.stringValue;
+  if(sv){const x=JSON.parse(sv);S.done=x.done||{};S.days=x.days||{};if(x.mantra)S.mantra=x.mantra;if(up)S.updatedAt=up;keep();render();setSync("✓ Carregado da nuvem às "+new Date().toLocaleTimeString("pt-BR"));toast("Dados carregados da nuvem.");}
+  else setSync("Nuvem vazia — nada para buscar.");
+ }catch(err){setSync("Sem conexão com o Firestore. Use a URL hospedada (https).")}}
+async function connect(){if(!S.sync||!S.sync.project)return;
+ try{const r=await fetch(fbUrl());
+  if(r.ok){const j=await r.json();const sv=j.fields&&j.fields.data&&j.fields.data.stringValue;const up=j.fields&&j.fields.updated&&j.fields.updated.stringValue;
+   if(sv){const x=JSON.parse(sv);S.done=x.done||{};S.days=x.days||{};if(x.mantra)S.mantra=x.mantra;if(up)S.updatedAt=up;keep();render();setSync("✓ Conectado. Dados da nuvem carregados neste aparelho.");return;}
+   await push();setSync("✓ Conectado. Seus dados foram enviados para a nuvem.");return;}
+  if(r.status===404){await push();setSync("✓ Conectado. Seus dados foram enviados para a nuvem.");return;}
+  let d="";try{d=(await r.json()).error.message}catch(x){}setSync("Erro "+r.status+(d?": "+d:""));
+ }catch(e){setSync("Sem conexão com o Firestore. Use a URL hospedada (https).")}}
 
 /* ===== render helpers ===== */
 let selDay=SCHED[today]?today:(today<CONFIG.start?CONFIG.start:CONFIG.end);
@@ -435,11 +447,11 @@ function vConfig(){
   +'<label class="f"><span class="eyebrow">Project ID</span><input id="cu" placeholder="meu-projeto-123" value="'+(c.project||"")+'"></label>'
   +'<label class="f" style="margin-top:8px"><span class="eyebrow">Web API key</span><input id="ck" placeholder="AIza..." value="'+(c.key||"")+'"></label>'
   +'<label class="f" style="margin-top:8px"><span class="eyebrow">Identificador</span><input id="ci" value="'+(c.id||"mari")+'"></label>'
-  +'<div class="row" style="margin-top:12px"><button class="btn" id="csave">Salvar e enviar</button><button class="btn ghost" id="cpull">Buscar da nuvem</button></div>'
-  +'<p class="sub" id="syncst" style="margin-top:12px;font-size:13px">'+(c.project?"Sincronização ativa.":"Salvando só neste aparelho.")+'</p></div>'
+  +'<div class="row" style="margin-top:12px"><button class="btn" id="csave">Salvar e conectar</button><button class="btn ghost" id="cpull">Buscar da nuvem</button></div>'
+  +'<p class="sub" id="syncst" style="margin-top:12px;font-size:13px">'+(lastSync||(c.project?"Sincronização ativa.":"Salvando só neste aparelho."))+'</p></div>'
   +'<div class="card"><h3>Backup</h3><div class="row"><button class="btn ghost" id="exp">Exportar .json</button><label class="btn ghost" style="display:inline-block">Importar .json<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost" id="rst" style="color:var(--brick);border-color:#E2C4BD">Apagar tudo</button></div></div>';
  $("#msave").onclick=()=>{S.mantra=$("#mfix").value.trim();save();toast(S.mantra?"Frase salva.":"Voltou para as frases do dia.");};
- $("#csave").onclick=()=>{S.sync={project:$("#cu").value.trim(),key:$("#ck").value.trim(),id:$("#ci").value.trim()||"mari"};save();toast("Sincronização ligada.");};
+ $("#csave").onclick=async()=>{S.sync={project:$("#cu").value.trim(),key:$("#ck").value.trim(),id:$("#ci").value.trim()||"mari"};keep();toast("Conectando…");await connect();};
  $("#cpull").onclick=pull;
  $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="rota2027-"+today+".json";a.click();};
  $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));save();toast("Importado.");}catch(x){toast("Arquivo inválido.");}};r.readAsText(f);};
@@ -452,7 +464,15 @@ function render(){tally();V[tab]();}
 function go(t){tab=t;$$("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$$("main section").forEach(s=>s.hidden=s.id!==t);render();window.scrollTo(0,0);if(history.replaceState)history.replaceState(null,"","#"+t);}
 $$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 load();const h=(location.hash||"#hoje").slice(1);go(["hoje","cronograma","gre","oab","recursos","config"].includes(h)?h:"hoje");
-if(S.sync&&S.sync.project)pull();
+async function sync(){if(!S.sync||!S.sync.project)return;
+ try{const r=await fetch(fbUrl());if(!r.ok)return;const j=await r.json();
+  const sv=j.fields&&j.fields.data&&j.fields.data.stringValue;const up=j.fields&&j.fields.updated&&j.fields.updated.stringValue;
+  if(sv&&up&&(!S.updatedAt||up>S.updatedAt)){const x=JSON.parse(sv);S.done=x.done||{};S.days=x.days||{};if(x.mantra)S.mantra=x.mantra;S.updatedAt=up;keep();render();setSync("✓ Atualizado da nuvem às "+new Date().toLocaleTimeString("pt-BR"));}
+ }catch(e){}}
+if(S.sync&&S.sync.project)sync();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+window.addEventListener("focus",sync);
+setInterval(function(){if(!document.hidden)sync();},20000);
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
