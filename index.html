@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5E3418">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Rota 2027">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rota 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF6EC; --paper:#FFFDF8; --sand:#F3EADA; --sand-2:#EDE1CD;
+  --line:#E3D6BF; --line-soft:#EFE5D3;
+  --ink:#4A4038; --ink-soft:#6E6156; --muted:#9C8C79; --faint:#B6A792;
+  --sage:#5E3418; --sage-soft:#EEE2CE;
+  --gold:#C0872C; --gold-soft:#F4E7CC;
+  --brick:#B4531F; --brick-soft:#F4E2D1;
+  --gre:#5E3418; --gre-soft:#EDE2CD; --oab:#B4531F; --oab-soft:#F4E2D1;
+  --r:16px; --pad:clamp(14px,3.5vw,24px);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--cream);color:var(--ink);font:400 15.5px/1.6 "Nunito",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+input,textarea,select{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;transition:border-color .15s}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2.5px solid var(--sage);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;font-family:"Quicksand",sans-serif;font-weight:700}
+.wrap{max-width:820px;margin:0 auto;padding:0 var(--pad)}
+a{color:var(--sage)}
+
+header{background:linear-gradient(180deg,#FDF9F1,var(--cream));border-bottom:1.5px solid var(--line-soft);padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.eyebrow{font-family:"Quicksand",sans-serif;font-weight:700;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.brand h1{font-family:"Baloo 2",cursive;font-weight:700;font-size:clamp(28px,7vw,42px);line-height:1.05;color:var(--ink)}
+.brand h1 em{font-style:normal;color:var(--sage)}
+.count{text-align:right}
+.count b{display:block;font-family:"Baloo 2",cursive;font-size:clamp(30px,7.5vw,44px);line-height:1;color:var(--gold)}
+.count span{font-family:"Quicksand",sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.tally{display:flex;gap:3px;margin:18px 0 10px;height:30px;align-items:flex-end}
+.tick{flex:1;min-width:2px;border-radius:99px;background:var(--sand-2);transition:height .3s,background .3s}
+.tick.pending{height:9px}
+.tick.done{height:28px;background:var(--sage)}
+.tick.miss{height:9px;background:var(--brick-soft);border:1px solid #E2C4BD}
+.tick.today{height:30px;background:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.tick.exam{height:30px;background:var(--brick)}
+.tally-key{display:flex;gap:13px;flex-wrap:wrap;font-family:"Quicksand",sans-serif;font-weight:600;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding-bottom:14px}
+.tally-key i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:5px;vertical-align:middle}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:11px 14px;font-family:"Quicksand",sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;color:var(--muted);border-radius:12px 12px 0 0;white-space:nowrap;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--sage);background:var(--paper);border-bottom-color:var(--sage)}
+main{padding:22px 0 60px}
+section[hidden]{display:none}
+
+.mantra{background:#F0E7D4;border:1.5px solid #E4D4B8;border-radius:var(--r);padding:20px;margin-bottom:14px;text-align:center}
+.mantra .lbl{font-family:"Quicksand",sans-serif;font-weight:700;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#A98E63;margin-bottom:8px}
+.mantra p{font-family:"Baloo 2",cursive;font-weight:600;font-size:clamp(18px,4.4vw,24px);line-height:1.3;color:#5E3418}
+.mantra button{margin-top:12px;font-family:"Quicksand",sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5E3418;border:1.5px solid #E4D4B8;border-radius:99px;padding:6px 14px;background:var(--paper)}
+
+.card{background:var(--paper);border:1.5px solid var(--line-soft);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.card h2{font-family:"Baloo 2",cursive;font-weight:600;font-size:23px;line-height:1.2}
+.card h3{font-family:"Quicksand",sans-serif;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.sub{color:var(--ink-soft);font-size:14px}
+.pill{display:inline-block;font-family:"Quicksand",sans-serif;font-weight:700;font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:var(--sand);color:var(--muted)}
+.pill.ok{background:var(--sage-soft);color:var(--sage)}
+.pill.gre{background:var(--gre-soft);color:var(--gre)}
+.pill.oab{background:var(--oab-soft);color:var(--oab)}
+
+.daynav{display:flex;gap:8px;align-items:center;margin:2px 0 12px}
+.daynav button{background:var(--paper);border:1.5px solid var(--line);color:var(--ink-soft);border-radius:12px;height:40px;min-width:46px;padding:0 14px;font-family:"Quicksand",sans-serif;font-weight:700}
+.daynav .today{margin-left:auto;color:var(--sage)}
+.dayttl{font-family:"Baloo 2",cursive;font-weight:600;font-size:22px;line-height:1.2;margin:2px 0 2px}
+.tblock{background:var(--paper);border:1.5px solid var(--line-soft);border-left:4px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+.tblock.gre{border-left-color:var(--sage)} .tblock.oab{border-left-color:var(--brick)} .tblock.tr{border-left-color:var(--muted)}
+.tblock h3{display:flex;align-items:center;gap:8px;font-family:"Quicksand",sans-serif;font-weight:700;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tblock h3 .time{margin-left:auto;color:var(--faint)}
+.bdot{width:9px;height:9px;border-radius:99px}
+.bdot.gre{background:var(--sage)} .bdot.oab{background:var(--brick)} .bdot.tr{background:var(--muted)}
+.task{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1.5px solid var(--line-soft)}
+.task:first-of-type{border-top:0}
+.task input{width:19px;height:19px;flex:none;margin-top:2px;accent-color:var(--sage)}
+.task .t{font-size:14.5px}
+.task.done .t{color:var(--faint);text-decoration:line-through}
+.task .meta{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+.task .meta a{text-decoration:none;font-family:"Quicksand",sans-serif;font-weight:600;font-size:11px;background:var(--sand);color:var(--ink-soft);padding:3px 9px;border-radius:8px}
+.task .meta a.tag{background:var(--sage-soft);color:var(--sage)}
+.btn{background:var(--sage);color:var(--paper);padding:13px 20px;border-radius:99px;font-family:"Quicksand",sans-serif;font-weight:700;font-size:14px;transition:.15s}
+.btn.ghost{background:var(--paper);border:1.5px solid var(--line);color:var(--ink-soft)}
+.btn.wide{width:100%}
+.btn.done{background:var(--sage-soft);color:var(--sage)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;text-align:center;margin-top:14px}
+.big div{background:var(--sand);border-radius:13px;padding:15px 8px}
+.big b{display:block;font-family:"Baloo 2",cursive;font-weight:600;font-size:29px;line-height:1.15;font-variant-numeric:tabular-nums}
+.big span{font-family:"Quicksand",sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.bar{height:9px;background:var(--sand-2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--sage);transition:width .4s}
+
+details{border:1.5px solid var(--line-soft);border-radius:13px;margin-bottom:8px;background:var(--paper);overflow:hidden}
+summary{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--sand)}
+summary .n{font-family:"Quicksand",sans-serif;font-weight:700}
+summary .m{font-family:"Quicksand",sans-serif;font-weight:600;font-size:11px;color:var(--faint);white-space:nowrap}
+.topics{padding:4px 16px 14px}
+.erow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:14px;border-top:1.5px solid var(--line-soft)}
+.erow:first-child{border-top:0}
+.erow .en{min-width:0}
+.tag{display:inline-block;font-family:"Quicksand",sans-serif;font-weight:600;font-size:11px;background:var(--sage-soft);color:var(--sage);border-radius:7px;padding:2px 8px;margin:3px 4px 0 0}
+.tag.src{background:var(--sand);color:var(--ink-soft)}
+
+.week{background:var(--paper);border:1.5px solid var(--line-soft);border-radius:var(--r);padding:16px 18px;margin-bottom:10px}
+.week.now{border-color:var(--sage);background:var(--sage-soft)}
+.week h4{font-family:"Baloo 2",cursive;font-weight:600;font-size:19px;line-height:1.25}
+.week .dates{font-family:"Quicksand",sans-serif;font-weight:700;font-size:10.5px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-family:"Quicksand",sans-serif;font-weight:600;font-size:11.5px;background:var(--sand);border-radius:99px;padding:4px 11px;color:var(--ink-soft)}
+.week.now .chip{background:var(--paper)}
+
+.calwrap{margin-top:16px}
+.calmonth h3{font-family:"Baloo 2",cursive;font-weight:600;font-size:18px;margin:16px 0 8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cdow{font-family:"Quicksand",sans-serif;font-size:10px;color:var(--faint);text-align:center;font-weight:700;text-transform:uppercase}
+.cell{aspect-ratio:1;border:1.5px solid var(--line-soft);border-radius:11px;background:var(--paper);padding:5px;cursor:pointer;display:flex;flex-direction:column;position:relative;font-size:12px}
+.cell.empty{border:none;background:none;cursor:default}
+.cell.out{opacity:.4;cursor:default}
+.cell .d{font-family:"Quicksand",sans-serif;font-weight:700;font-size:12px}
+.cell .cdots{display:flex;gap:3px;margin-top:auto}
+.cell .cdot{width:7px;height:7px;border-radius:99px}
+.cdot.gre{background:var(--sage)} .cdot.oab{background:var(--brick)}
+.cell.doneday{background:var(--sage-soft)}
+.cell.today{outline:2px solid var(--gold);outline-offset:-1px}
+.cell .ex{position:absolute;top:3px;right:5px;font-size:10px;color:var(--brick)}
+
+.rgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:4px}
+.rcard{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1.5px solid var(--line-soft);border-radius:13px;padding:15px}
+.rcard .k{font-family:"Quicksand",sans-serif;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.k.gre{color:var(--sage)} .k.oab{color:var(--brick)}
+.rcard b{display:block;font-size:14.5px;margin-top:3px}
+.rcard span{display:block;font-size:12.5px;color:var(--faint);margin-top:3px}
+.notice{font-size:14px;color:var(--ink-soft);background:var(--gold-soft);border:1.5px solid #EBD9B4;padding:12px 14px;border-radius:12px;margin-top:12px}
+.when h4{font-family:"Quicksand",sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sage);margin:0 0 8px}
+.when ul{margin:0;padding-left:18px}.when li{margin:6px 0}
+.etable{width:100%;border-collapse:collapse;font-size:13.5px;display:block;overflow-x:auto}
+.etable th,.etable td{text-align:left;padding:9px 10px;border-bottom:1.5px solid var(--line-soft);vertical-align:top}
+.etable th{font-family:"Quicksand",sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;white-space:nowrap}
+pre{background:var(--sand);border:1.5px solid var(--line-soft);border-radius:12px;padding:14px;overflow-x:auto;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;margin:10px 0;color:var(--ink-soft)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--sage);color:#fff;font-family:"Quicksand",sans-serif;font-weight:700;padding:12px 22px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.28s;z-index:9;box-shadow:0 6px 20px rgba(94,52,24,.28)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--faint);font-size:12px;margin-top:24px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <div class="eyebrow">GRE 330 · OAB 2ª fase · rumo a 2027</div>
+        <h1>Eu vou <em>conseguir</em>.</h1>
+      </div>
+      <div class="count"><b id="dleft">—</b><span id="dlbl">dias</span></div>
+    </div>
+    <div class="tally" id="tally"></div>
+    <div class="tally-key">
+      <span><i style="background:var(--sage)"></i>estudei</span>
+      <span><i style="background:var(--gold)"></i>hoje</span>
+      <span><i style="background:#E2C4BD"></i>perdi</span>
+      <span><i style="background:var(--brick)"></i>prova</span>
+    </div>
+    <nav id="nav">
+      <button data-t="hoje" aria-selected="true">Hoje</button>
+      <button data-t="cronograma">Cronograma</button>
+      <button data-t="gre">Edital GRE</button>
+      <button data-t="oab">Edital OAB</button>
+      <button data-t="recursos">Recursos</button>
+      <button data-t="config">Config</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="hoje"></section>
+  <section id="cronograma" hidden></section>
+  <section id="gre" hidden></section>
+  <section id="oab" hidden></section>
+  <section id="recursos" hidden></section>
+  <section id="config" hidden></section>
+  <footer>Rota 2027 · meta GRE 330 + 2ª fase OAB (Constitucional). Datas no bloco <code>CONFIG</code> do código.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== CONFIG ===== */
+const CONFIG={start:"2026-11-25",end:"2027-03-24",
+  exams:{greProva1:"2027-01-08",oab:"2027-02-28",greProva2:"2027-03-20",deadlineBooth:"2027-04-01"}};
+const EXAMDAYS={"2027-01-08":"1ª prova GRE","2027-02-28":"2ª fase OAB","2027-03-20":"2ª prova GRE"};
+const MANTRAS=[
+ "Eu vou conseguir. Questão por questão, dia após dia.",
+ "Constância vence talento. Eu apareço todo dia.",
+ "330 não é sorte. É o que eu construo agora.",
+ "Um dia de cada vez. Hoje conta — sempre.",
+ "A OAB é minha e o GRE é meu. Eu decidi isso.",
+ "Cada erro que eu reviso hoje é um ponto garantido lá na frente.",
+ "Não preciso ser perfeita. Preciso ser constante — e eu sou.",
+ "Eu leio com calma, enxergo a pegadinha, marco certo.",
+ "Eu já provei que consigo. Agora é terminar.",
+ "Pouco tempo por dia é tempo suficiente quando é todo dia.",
+ "Vocabulário hoje, pontos em março.",
+ "Eu mereço estar lá. Estou fazendo por onde."
+];
+const RES={
+ prepswift:{k:"GRE quant · grátis",n:"PrepSwift — GRE Quant (YouTube)",u:"https://www.youtube.com/playlist?list=PL0rijwfA1veSQZE5bbAZ3lqajipQcy_g1"},
+ gregmat:{k:"GRE verbal · grátis",n:"GregMat (YouTube)",u:"https://www.youtube.com/channel/UCktwzce9ncy_K78l1KBZkYQ"},
+ khan:{k:"Fundamentos · grátis",n:"Khan Academy",u:"https://www.khanacademy.org/math"},
+ mbanb:{k:"Consultoria + base",n:"MBA No Brainer (GMAT)",u:"https://www.mbanobrainer.com/"},
+ ets:{k:"Oficial · grátis",n:"ETS POWERPREP + questões",u:"https://www.ets.org/gre/test-takers/general-test/prepare.html"},
+ anki:{k:"Vocabulário · grátis",n:"Anki",u:"https://apps.ankiweb.net/"},
+ insead:{k:"Diagnóstico · grátis",n:"Quiz GRE do INSEAD",u:"https://gre.insead.edu/"},
+ fgv:{k:"OAB 2ª fase · grátis",n:"FGV — provas e padrões",u:"https://oab.fgv.br/"},
+ ceisc:{k:"OAB 2ª fase · grátis",n:"Ceisc / Mege / Estratégia (YouTube)",u:"https://www.youtube.com/results?search_query=2%C2%AA+fase+OAB+constitucional+pe%C3%A7a"}
+};
+const QUANT=[
+ {t:"Potências e radicais",r:["prepswift","khan"],ai:["Quantitative Comparison","Problem Solving"]},
+ {t:"Porcentagem, razão e proporção",r:["mbanb","prepswift"],ai:["Problem Solving","Data Interpretation"]},
+ {t:"Geometria: retas e ângulos",r:["prepswift","khan"],ai:["Quantitative Comparison","Problem Solving"]},
+ {t:"Geometria: triângulos",r:["prepswift","khan"],ai:["Problem Solving","Quantitative Comparison"]},
+ {t:"Geometria: quadriláteros e polígonos",r:["prepswift","khan"],ai:["Problem Solving"]},
+ {t:"Geometria: círculos",r:["prepswift","khan"],ai:["Problem Solving","Quantitative Comparison"]},
+ {t:"Álgebra: equações e inequações",r:["prepswift","mbanb"],ai:["Quantitative Comparison","Problem Solving"]},
+ {t:"Álgebra: funções quadráticas",r:["prepswift"],ai:["Problem Solving"]},
+ {t:"Propriedades dos números (divisibilidade, primos)",r:["prepswift"],ai:["Quantitative Comparison"]},
+ {t:"Interpretação de gráficos (Data Analysis)",r:["prepswift","ets"],ai:["Data Interpretation"]},
+ {t:"Probabilidade e combinatória",r:["prepswift","khan"],ai:["Problem Solving"]},
+ {t:"Estatística (média, mediana, desvio)",r:["prepswift"],ai:["Quantitative Comparison","Data Interpretation"]}
+];
+const VERBAL=[
+ {t:"Text Completion (1 lacuna)",r:["gregmat"],ai:["Text Completion"]},
+ {t:"Text Completion (2 lacunas)",r:["gregmat"],ai:["Text Completion"]},
+ {t:"Text Completion (3 lacunas)",r:["gregmat"],ai:["Text Completion"]},
+ {t:"Sentence Equivalence",r:["gregmat"],ai:["Sentence Equivalence"]},
+ {t:"Reading Comp: Detail (localizar a linha)",r:["gregmat"],ai:["Reading Comprehension"]},
+ {t:"Reading Comp: Inference",r:["gregmat"],ai:["Reading Comprehension"]},
+ {t:"Reading Comp: ideia central e estrutura",r:["gregmat"],ai:["Reading Comprehension"]}
+];
+const PECAS=["Mandado de Segurança (individual)","Mandado de Segurança coletivo","Mandado de Injunção","Habeas Data","Ação Popular","ADI (ação direta de inconstitucionalidade)","ADC (ação declaratória de constitucionalidade)","ADPF","ADI por omissão (ADO)","Reclamação Constitucional","Recurso Extraordinário","Recurso Ordinário Constitucional"];
+const TEMAS=["Controle de constitucionalidade (difuso e concentrado)","Remédios constitucionais","Direitos e garantias fundamentais","Organização do Estado e repartição de competências","Organização dos Poderes","Processo legislativo","Defesa do Estado e das instituições","Ordem social e direitos sociais","Nacionalidade e direitos políticos"];
+const PHASES=[
+ {id:"rampa",name:"Rampa",start:"2026-11-25",end:"2026-12-18",gre:"base",oab:"base",note:"Começa leve, com aulas e TCC ainda rolando. Vocabulário diário + fundamentos de quant; na OAB, aprender a estrutura das peças."},
+ {id:"gre1",name:"GRE intensivo",start:"2026-12-19",end:"2027-01-04",gre:"intensivo",oab:"manut",note:"Aulas acabaram: o maior bloco de GRE sem interrupção. Cobre todos os tópicos de quant e verbal; OAB em manutenção."},
+ {id:"prova1",name:"Semana da 1ª prova GRE",start:"2027-01-05",end:"2027-01-09",gre:"prova",oab:"manut",note:"Revisão leve + a 1ª tentativa oficial, para travar um piso e sentir a prova real."},
+ {id:"oab",name:"OAB intensivo",start:"2027-01-10",end:"2027-02-27",gre:"manut",oab:"intensivo",note:"Foco na 2ª fase: peças das provas antigas da FGV, discursivas e simulados de 5h. GRE em manutenção (vocabulário + quant leve)."},
+ {id:"provaoab",name:"Prova da OAB",start:"2027-02-28",end:"2027-02-28",gre:"off",oab:"prova",note:"Dia da 2ª fase."},
+ {id:"gre2",name:"GRE final",start:"2027-03-01",end:"2027-03-24",gre:"final",oab:"off",note:"Pós-OAB: reta final do GRE, simulados e a 2ª tentativa para subir a nota antes das deadlines."}
+];
+const DOW=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const MON=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const parse=s=>new Date(s+"T12:00:00");
+const iso=d=>{const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return t.toISOString().slice(0,10)};
+const addDays=(d,n)=>{const x=parse(d);x.setDate(x.getDate()+n);return iso(x)};
+const dBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=s=>parse(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+const today=iso(new Date());
+function phaseOf(ds){for(const p of PHASES)if(ds>=p.start&&ds<=p.end)return p;return null;}
+
+/* ===== build schedule ===== */
+const SCHED={};
+(function(){let qi=0,vi=0,pi=0,ti=0;
+ for(let ds=CONFIG.start;ds<=CONFIG.end;ds=addDays(ds,1)){
+  const dt=parse(ds),dow=dt.getDay(),weekend=(dow===0||dow===6),ph=phaseOf(ds);if(!ph)continue;
+  const blocks=[];const isExam=!!EXAMDAYS[ds];
+  if(ph.gre!=="off"){const g=[];
+   g.push({id:"voc",t:"Vocabulário: 20 palavras novas + revisão das antigas",res:["anki","gregmat"]});
+   const quantDay=weekend||dow===1||dow===3||dow===5;
+   if(ph.gre==="prova"&&ds===CONFIG.exams.greProva1){g.length=0;g.push({id:"prova",t:"PROVA OFICIAL DO GRE (1ª tentativa) — revisar leve e descansar",res:["ets"]});}
+   else if(ph.gre==="prova"){g.push({id:"rev",t:"Revisão leve + 1 simulado parcial POWERPREP (foco em timing)",res:["ets"]});}
+   else if(quantDay){const q=QUANT[qi%QUANT.length];qi++;g.push({id:"q",t:"Quant: "+q.t+" — aprender o conceito e resolver questões",res:q.r,ai:q.ai});
+     if(weekend||ph.gre==="intensivo"||ph.gre==="final")g.push({id:"q2",t:"Bloco de questões no formato GRE + revisar cada erro",res:[],ai:q.ai});}
+   else{const v=VERBAL[vi%VERBAL.length];vi++;g.push({id:"v",t:"Verbal: "+v.t+" — questões aplicando o vocabulário novo",res:v.r,ai:v.ai});}
+   if(weekend&&dow===6&&(ph.gre==="intensivo"||ph.gre==="final"))g.push({id:"sim",t:"Simulado completo de GRE + revisão detalhada",res:["ets"]});
+   if(weekend&&dow===0)g.push({id:"awa",t:"Redação AWA: 1 tema 'Analyze an Issue' cronometrado (30 min)",res:["ets"]});
+   blocks.push({track:"gre",title:ph.gre==="manut"?"GRE · manutenção":"GRE",time:ph.gre==="prova"?"":(weekend?"4h":"1h"),tasks:g});
+  }
+  if(ph.oab!=="off"){const o=[];
+   if(ph.oab==="prova"){o.push({id:"prova",t:"PROVA DA OAB — 2ª fase (Constitucional), 5h",res:[]});}
+   else if(ph.oab==="base"){const pe=PECAS[pi%PECAS.length];pi++;o.push({id:"p",t:"Peça: "+pe+" — estrutura, cabimento e endereçamento (vídeo) + caderno de peças",res:["ceisc"]});
+     if(weekend){o.push({id:"pw",t:"Escrever 1 peça-modelo com uma prova antiga da FGV",res:["fgv"]});o.push({id:"disc",t:"Discursiva: "+TEMAS[ti%TEMAS.length]+" — 1 questão + Vade Mecum",res:["fgv"]});ti++;}}
+   else if(ph.oab==="manut"){o.push({id:"m",t:"Manutenção: revisar 1 peça + 5 questões de Constitucional",res:["fgv"]});if(weekend)o.push({id:"mw",t:"Escrever 1 peça com prova antiga da FGV (manter a mão quente)",res:["fgv"]});}
+   else if(ph.oab==="intensivo"){const last=ds>="2027-02-16";
+     if(weekend&&last){o.push({id:"sim",t:"SIMULADO de 5h: 1 peça + 4 discursivas (prova antiga FGV)",res:["fgv"]});o.push({id:"rev",t:"Correção pelo espelho da FGV + enviar para a IA revisar",res:["fgv"]});}
+     else{const pe=PECAS[pi%PECAS.length];pi++;o.push({id:"p",t:"Escrever peça: "+pe+" (prova antiga FGV) e corrigir pelo espelho",res:["fgv"]});o.push({id:"disc",t:"Discursiva: "+TEMAS[ti%TEMAS.length]+" — 1 a 2 questões",res:["fgv"]});ti++;if(weekend)o.push({id:"rv",t:"Revisar erros da semana + jurisprudência/súmulas no Vade Mecum",res:[]});}}
+   blocks.push({track:"oab",title:ph.oab==="manut"?"OAB · manutenção":"OAB",time:ph.oab==="prova"?"":(weekend?"4h":"1h"),tasks:o});
+  }
+  if(!isExam)blocks.push({track:"tr",title:"Treino",time:"1h",tasks:[{id:"tr",t:"Treino físico (1h)"}]});
+  SCHED[ds]={ds,dow,weekend,phase:ph,blocks,exam:isExam};
+ }
+})();
+const ALLD=Object.keys(SCHED).sort();
+
+/* ===== state + storage + sync (Supabase) ===== */
+const KEY="rota2027";
+let S={done:{},days:{},mantra:"",sync:null};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function load(){try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){keep();push();render()}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1900)}
+function tkey(ds,tr,id){return ds+"|"+tr+"|"+id}
+function dayTot(ds){const day=SCHED[ds];let t=0,d=0;if(day)day.blocks.forEach(b=>b.tasks.forEach(x=>{t++;if(S.done[tkey(ds,b.track,x.id)])d++;}));return{t,d};}
+function streak(){let n=0,i=ALLD.indexOf(today);if(i<0)i=ALLD.length-1;for(let j=i;j>=0;j--){if(S.days[ALLD[j]])n++;else if(ALLD[j]!==today)break;}return n;}
+
+function fbUrl(){return "https://firestore.googleapis.com/v1/projects/"+S.sync.project+"/databases/(default)/documents/rota_state/"+encodeURIComponent(S.sync.id)+"?key="+S.sync.key;}
+async function push(){if(!S.sync||!S.sync.project)return;const e=$("#syncst");
+ try{const body={fields:{data:{stringValue:JSON.stringify({done:S.done,days:S.days,mantra:S.mantra})},updated:{stringValue:new Date().toISOString()}}};
+  const r=await fetch(fbUrl(),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(e)e.textContent=r.ok?("Salvo na nuvem às "+new Date().toLocaleTimeString("pt-BR")):("Erro "+r.status+" ao salvar.");
+ }catch(err){if(e)e.textContent="Sem conexão — salvo só neste aparelho."}}
+async function pull(){if(!S.sync||!S.sync.project)return;const e=$("#syncst");
+ try{const r=await fetch(fbUrl());
+  if(r.status===404){if(e)e.textContent="Nuvem ainda vazia — toque em Salvar uma vez para criar.";return;}
+  if(!r.ok){if(e)e.textContent="Erro "+r.status+" ao buscar.";return;}
+  const j=await r.json();const sv=j.fields&&j.fields.data&&j.fields.data.stringValue;
+  if(sv){const x=JSON.parse(sv);S.done=x.done||{};S.days=x.days||{};if(x.mantra)S.mantra=x.mantra;keep();render();toast("Dados carregados da nuvem.");}
+  else toast("Nuvem vazia — nada para buscar.");
+ }catch(err){toast("Sem conexão com a nuvem.")}}
+
+/* ===== render helpers ===== */
+let selDay=SCHED[today]?today:(today<CONFIG.start?CONFIG.start:CONFIG.end);
+function resLinks(ids){return(ids||[]).map(id=>{const r=RES[id];return r?'<a href="'+r.u+'" target="_blank" rel="noopener">'+r.n.split("—")[0].split("(")[0].trim()+'</a>':"";}).join("")}
+function aiTags(ai){return(ai||[]).map(t=>'<a class="tag" href="#" onclick="return false">IA: '+t+'</a>').join("")}
+function tally(){
+ const last=CONFIG.exams.greProva2;const list=ALLD.filter(d=>d<=last);
+ const near=[CONFIG.exams.greProva1,CONFIG.exams.oab,CONFIG.exams.greProva2].filter(d=>d>=today).sort()[0]||CONFIG.exams.deadlineBooth;
+ $("#dleft").textContent=Math.max(0,dBetween(today,near));
+ $("#dlbl").innerHTML="dias até<br>"+(EXAMDAYS[near]||"deadline");
+ $("#tally").innerHTML=list.map(d=>{let c="pending";if(EXAMDAYS[d])c="exam";else if(S.days[d])c="done";else if(d===today)c="today";else if(d<today)c="miss";return '<div class="tick '+c+'" title="'+fmt(d)+'"></div>';}).join("");
+}
+function renderDayCard(ds){
+ const day=SCHED[ds];if(!day)return '<div class="card">Sem plano para esta data.</div>';
+ const dt=parse(ds),{t,d}=dayTot(ds),pct=t?Math.round(d/t*100):0,done=!!S.days[ds];
+ const blocks=day.blocks.map(b=>{
+  const tasks=b.tasks.map(x=>{const k=tkey(ds,b.track,x.id),on=!!S.done[k];const meta=[resLinks(x.res),aiTags(x.ai)].filter(Boolean).join("");
+   return '<label class="task '+(on?'done':'')+'"><input type="checkbox" data-k="'+k+'" '+(on?'checked':'')+'><span><span class="t">'+x.t+'</span>'+(meta?'<span class="meta">'+meta+'</span>':'')+'</span></label>';}).join("");
+  return '<div class="tblock '+b.track+'"><h3><span class="bdot '+b.track+'"></span>'+b.title+(b.time?'<span class="time">'+b.time+'</span>':'')+'</h3>'+tasks+'</div>';
+ }).join("");
+ const examPill=day.exam?' <span class="pill oab">'+EXAMDAYS[ds]+'</span>':'';
+ return '<div class="card"><div class="dayttl">'+DOW[dt.getDay()]+', '+dt.getDate()+' de '+MON[dt.getMonth()]+'</div>'
+  +'<span class="pill">'+day.phase.name+'</span>'+examPill
+  +'<div class="bar" style="margin-top:12px"><i style="width:'+pct+'%"></i></div><p class="sub" style="margin-top:6px">'+d+'/'+t+' tarefas · '+pct+'%</p></div>'
+  +blocks
+  +'<button class="btn wide '+(done?'done':'')+'" id="markbtn">'+(done?'✓ dia concluído':'Marcar dia como concluído')+'</button>';
+}
+function bindChecks(scope){$$('input[type=checkbox]',scope).forEach(c=>c.onchange=()=>{const k=c.dataset.k;if(c.checked)S.done[k]=1;else delete S.done[k];save();});}
+
+function vHoje(){
+ const mantra=S.mantra&&S.mantra.trim()?S.mantra:MANTRAS[parse(today).getDate()%MANTRAS.length];
+ const st=streak();const{t,d}=dayTot(selDay);
+ $("#hoje").innerHTML=
+  '<div class="mantra"><div class="lbl">Leia antes de começar</div><p id="mtxt">'+mantra+'</p>'+(S.mantra&&S.mantra.trim()?'':'<button id="mnext">outra frase</button>')+'</div>'
+  +'<div class="daynav"><button id="prev" aria-label="Dia anterior">‹</button><button id="next" aria-label="Próximo dia">›</button><button class="today" id="gotoday">Voltar para hoje</button></div>'
+  +'<div id="daybox"></div>'
+  +'<div class="big"><div><b>'+d+'<span style="font-size:16px;color:var(--faint)">/'+t+'</span></b><span>tarefas<br>hoje</span></div><div><b style="color:var(--gold)">'+st+'</b><span>dias<br>seguidos</span></div><div><b style="color:var(--sage)">'+Math.max(0,dBetween(today,CONFIG.exams.oab))+'</b><span>dias até<br>a OAB</span></div></div>';
+ paintDay();
+ const mn=$("#mnext");if(mn)mn.onclick=()=>{let i=(MANTRAS.indexOf($("#mtxt").textContent)+1)%MANTRAS.length;$("#mtxt").textContent=MANTRAS[i];};
+ $("#prev").onclick=()=>{if(SCHED[addDays(selDay,-1)]){selDay=addDays(selDay,-1);paintDay();}};
+ $("#next").onclick=()=>{if(SCHED[addDays(selDay,1)]){selDay=addDays(selDay,1);paintDay();}};
+ $("#gotoday").onclick=()=>{if(SCHED[today])selDay=today;paintDay();};
+}
+function paintDay(){const box=$("#daybox");box.innerHTML=renderDayCard(selDay);bindChecks(box);
+ const mb=$("#markbtn");if(mb)mb.onclick=()=>{if(S.days[selDay])delete S.days[selDay];else S.days[selDay]=1;save();toast(S.days[selDay]?"Dia registrado. Continue assim.":"Dia reaberto.");};}
+
+function vCronograma(){
+ let html=PHASES.map(p=>{const dd=ALLD.filter(x=>x>=p.start&&x<=p.end),dn=dd.filter(x=>S.days[x]).length,cur=today>=p.start&&today<=p.end;
+  return '<div class="week '+(cur?'now':'')+'"><div class="dates">'+fmt(p.start)+' – '+fmt(p.end)+' · '+dn+'/'+dd.length+' dias</div><h4>'+p.name+'</h4><p class="sub">'+p.note+'</p></div>';}).join("");
+ html+='<div class="calwrap">';
+ const months=[[2026,10],[2026,11],[2027,0],[2027,1],[2027,2]];
+ for(const[y,m]of months){html+='<div class="calmonth"><h3>'+MON[m]+' '+y+'</h3><div class="calgrid">';
+  for(const x of["D","S","T","Q","Q","S","S"])html+='<div class="cdow">'+x+'</div>';
+  const first=new Date(y,m,1).getDay();for(let i=0;i<first;i++)html+='<div class="cell empty"></div>';
+  const dim=new Date(y,m+1,0).getDate();
+  for(let dd=1;dd<=dim;dd++){const ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(dd).padStart(2,"0");const day=SCHED[ds];
+   if(!day){html+='<div class="cell out"><span class="d">'+dd+'</span></div>';continue;}
+   const g=day.blocks.some(b=>b.track==="gre"),o=day.blocks.some(b=>b.track==="oab");
+   html+='<div class="cell '+(ds===today?'today':'')+' '+(S.days[ds]?'doneday':'')+'" data-ds="'+ds+'"><span class="d">'+dd+'</span>'+(day.exam?'<span class="ex">★</span>':'')+'<span class="cdots">'+(g?'<span class="cdot gre"></span>':'')+(o?'<span class="cdot oab"></span>':'')+'</span></div>';}
+  html+='</div></div>';}
+ html+='</div><p class="sub" style="margin-top:10px">Toque num dia para abri-lo na aba Hoje. <span style="color:var(--sage)">●</span> GRE · <span style="color:var(--brick)">●</span> OAB · ★ prova.</p>';
+ $("#cronograma").innerHTML=html;
+ $$(".cell[data-ds]").forEach(c=>c.onclick=()=>{selDay=c.dataset.ds;go("hoje");});
+}
+function vGRE(){
+ const q=QUANT.map((x,i)=>'<tr><td><b>'+(i+1)+'. '+x.t+'</b></td><td>'+x.r.map(r=>RES[r].n.split("—")[0].split("(")[0].trim()).join(", ")+'</td><td>'+x.ai.map(a=>'<span class="tag">'+a+'</span>').join("")+'</td></tr>').join("");
+ const v=VERBAL.map(x=>'<tr><td><b>'+x.t+'</b></td><td>'+x.r.map(r=>RES[r].n.split("(")[0].trim()).join(", ")+'</td><td>'+x.ai.map(a=>'<span class="tag">'+a+'</span>').join("")+'</td></tr>').join("");
+ $("#gre").innerHTML='<p class="sub">De 148/148 (~296) para 330. O quant tem o maior espaço para subir; o vocabulário é o motor do verbal, por isso é diário.</p>'
+  +'<div class="card"><h2>Quant — ordem de ataque</h2><table class="etable"><tr><th>Tópico</th><th>Onde estudar</th><th>Treinar com IA</th></tr>'+q+'</table></div>'
+  +'<div class="card"><h2>Verbal</h2><table class="etable"><tr><th>Tópico</th><th>Onde estudar</th><th>Treinar com IA</th></tr>'+v+'</table></div>'
+  +'<div class="card"><h2>Redação (AWA)</h2><p class="sub">Tese clara → 2 parágrafos com <b>um exemplo concreto cada</b> → 1 parágrafo com o outro lado → conclusão. Sempre em inglês e cronometrado (30 min). Temas: pool oficial da ETS.</p></div>'
+  +'<div class="card when"><h4>Quando usar cada recurso</h4><ul>'
+  +'<li><b>PrepSwift (grátis):</b> explicação de cada tópico no formato GRE. Seu padrão de quant.</li>'
+  +'<li><b>MBA No Brainer:</b> fundamentos e mental math; dobra como prep de consultoria. Use em porcentagem/razão e aritmética. É GMAT, então o formato GRE vem das fontes GRE.</li>'
+  +'<li><b>Khan Academy:</b> quando um conceito básico não entra e precisa reaprender do zero.</li>'
+  +'<li><b>IA (eu):</b> depois do conceito, resolver muitas questões por tipo e revisar cada erro. Peça <b>Quantitative Comparison</b> onde há comparação e <b>Data Interpretation</b> para gráficos.</li>'
+  +'<li><b>ETS POWERPREP:</b> os 2 simulados oficiais, guardados para a reta final.</li></ul></div>';
+}
+function vOAB(){
+ $("#oab").innerHTML='<p class="sub">2ª fase de Constitucional: <b>1 peça (5,0) + 4 discursivas (1,25 cada)</b>, 5h, Vade Mecum sem anotações. Aprovação: 6,0. Base: prova antiga da FGV + YouTube + IA corrigindo.</p>'
+  +'<div class="card"><h2>Peças — dominar o cabimento</h2><table class="etable"><tr><th>#</th><th>Peça</th></tr>'+PECAS.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+p+'</b></td></tr>').join("")+'</table></div>'
+  +'<div class="card"><h2>Temas de discursiva</h2><table class="etable"><tr><th>Tema</th></tr>'+TEMAS.map(t=>'<tr><td><b>'+t+'</b></td></tr>').join("")+'</table></div>'
+  +'<div class="card when"><h4>Quando usar cada recurso</h4><ul>'
+  +'<li><b>YouTube (Ceisc, Mege, Estratégia — grátis):</b> aprender a estrutura e o cabimento das peças.</li>'
+  +'<li><b>Provas antigas da FGV:</b> a espinha dorsal. Questões reais com espelho; escreva peças e discursivas em cima delas.</li>'
+  +'<li><b>IA (eu):</b> corrijo peças e discursivas, explico o cabimento e treino "qual peça cabe neste enunciado".</li>'
+  +'<li><b>Vade Mecum atualizado:</b> treine a consulta desde já.</li></ul></div>';
+}
+function vRecursos(){
+ const order=["prepswift","gregmat","khan","mbanb","ets","anki","insead","fgv","ceisc"];
+ $("#recursos").innerHTML='<p class="sub">Quase tudo gratuito. O único pago sugerido é o MBA No Brainer, que já se justifica pela consultoria.</p><div class="rgrid">'
+  +order.map(id=>{const r=RES[id],gre=["prepswift","gregmat","khan","ets","anki","insead"].includes(id);return '<a class="rcard" href="'+r.u+'" target="_blank" rel="noopener"><span class="k '+(gre?'gre':'oab')+'">'+r.k+'</span><b>'+r.n+'</b><span>'+r.u.replace("https://","").split("/")[0]+'</span></a>';}).join("")
+  +'</div>';
+}
+function vConfig(){
+ const c=S.sync||{project:"",key:"",id:"mari"};
+ $("#config").innerHTML=
+  '<div class="card"><h2>Sua frase</h2><p class="sub">Em branco = uma frase diferente a cada dia. Ou escreva a sua — a que você vai lembrar no dia da prova.</p>'
+  +'<textarea rows="2" id="mfix" style="margin-top:12px" placeholder="'+MANTRAS[0]+'">'+(S.mantra||"")+'</textarea><button class="btn" id="msave" style="margin-top:12px">Salvar frase</button></div>'
+  +'<div class="card"><h2>Sincronizar entre aparelhos</h2><p class="sub">Com o Firebase (Firestore), o mesmo link abre igual no notebook, iPad e iPhone.</p>'
+  +'<div class="notice">No <b>Firebase</b>: crie um projeto, abra <b>Firestore Database</b> e crie o banco. Na aba <b>Rules</b>, cole as regras abaixo e publique. Depois, em <b>Configurações do projeto → Seus apps → Web (&lt;/&gt;)</b>, copie o <b>Project ID</b> e a <b>apiKey</b> (a apiKey é pública por design, pode colar).</div>'
+  +'<pre>rules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /rota_state/{id} {\n      allow read, write: if true;\n    }\n  }\n}</pre>'
+  +'<label class="f"><span class="eyebrow">Project ID</span><input id="cu" placeholder="meu-projeto-123" value="'+(c.project||"")+'"></label>'
+  +'<label class="f" style="margin-top:8px"><span class="eyebrow">Web API key</span><input id="ck" placeholder="AIza..." value="'+(c.key||"")+'"></label>'
+  +'<label class="f" style="margin-top:8px"><span class="eyebrow">Identificador</span><input id="ci" value="'+(c.id||"mari")+'"></label>'
+  +'<div class="row" style="margin-top:12px"><button class="btn" id="csave">Salvar e enviar</button><button class="btn ghost" id="cpull">Buscar da nuvem</button></div>'
+  +'<p class="sub" id="syncst" style="margin-top:12px;font-size:13px">'+(c.project?"Sincronização ativa.":"Salvando só neste aparelho.")+'</p></div>'
+  +'<div class="card"><h3>Backup</h3><div class="row"><button class="btn ghost" id="exp">Exportar .json</button><label class="btn ghost" style="display:inline-block">Importar .json<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost" id="rst" style="color:var(--brick);border-color:#E2C4BD">Apagar tudo</button></div></div>';
+ $("#msave").onclick=()=>{S.mantra=$("#mfix").value.trim();save();toast(S.mantra?"Frase salva.":"Voltou para as frases do dia.");};
+ $("#csave").onclick=()=>{S.sync={project:$("#cu").value.trim(),key:$("#ck").value.trim(),id:$("#ci").value.trim()||"mari"};save();toast("Sincronização ligada.");};
+ $("#cpull").onclick=pull;
+ $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="rota2027-"+today+".json";a.click();};
+ $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));save();toast("Importado.");}catch(x){toast("Arquivo inválido.");}};r.readAsText(f);};
+ $("#rst").onclick=()=>{if(confirm("Apagar todo o progresso deste aparelho?")){S={done:{},days:{},mantra:S.mantra,sync:S.sync};save();}};
+}
+
+const V={hoje:vHoje,cronograma:vCronograma,gre:vGRE,oab:vOAB,recursos:vRecursos,config:vConfig};
+let tab="hoje";
+function render(){tally();V[tab]();}
+function go(t){tab=t;$$("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$$("main section").forEach(s=>s.hidden=s.id!==t);render();window.scrollTo(0,0);if(history.replaceState)history.replaceState(null,"","#"+t);}
+$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+load();const h=(location.hash||"#hoje").slice(1);go(["hoje","cronograma","gre","oab","recursos","config"].includes(h)?h:"hoje");
+if(S.sync&&S.sync.project)pull();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
